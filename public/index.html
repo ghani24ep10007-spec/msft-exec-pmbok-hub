@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive MSFT & PMBOK EVM Hub — Storytelling with Data (Knaflic)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- ==================== 1. LOGIN PAGE (RBAC GATE) ==================== -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#1E3A5F] via-slate-900 to-slate-950">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 sm:p-8 space-y-6">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-[#1E3A5F] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+          <span>Knaflic Storytelling</span> • <span>PMBOK EVM</span> • <span>HMAC RBAC</span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Executive Corporate &amp; PMO Hub</h1>
+        <p class="text-xs text-slate-500">Dashboard eksekutif terintegrasi data riil <strong>MSFT &amp; PT IDX</strong> (Multi-Provider Anti-N/A) dan kendali biaya proyek <strong>PMBOK EVM</strong>.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+          <input id="inUser" type="text" required value="admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1E3A5F]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input id="inPass" type="password" required placeholder="Masukkan password..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#1E3A5F]" />
+        </div>
+        <div id="loginErr" class="hidden text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 rounded-xl p-3"></div>
+        <button type="submit" class="w-full bg-[#1E3A5F] hover:bg-slate-800 text-white font-extrabold text-sm py-3 rounded-xl shadow transition">
+          Masuk ke Executive Dashboard
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
+        <div class="font-bold text-slate-700">Isi Cepat Role Pengujian:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="fillCred('admin','GhaniAdmin2026!')" class="border border-slate-200 hover:border-[#1E3A5F] rounded-xl p-2 text-left transition">
+            <div class="font-extrabold text-[#1E3A5F]">🛡️ Role ADMIN</div>
+            <div class="text-[10px]">Full EVM CRUD + Impor CSV</div>
+          </button>
+          <button type="button" onclick="fillCred('analyst','GhaniAnalyst2026!')" class="border border-slate-200 hover:border-slate-400 rounded-xl p-2 text-left transition">
+            <div class="font-extrabold text-slate-700">📊 Role ANALYST</div>
+            <div class="text-[10px]">Read-Only + Ekspor Laporan</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. EXECUTIVE DASHBOARD ==================== -->
+  <div id="appView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header Pola Z -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span id="roleBadge" class="mono text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#1E3A5F] text-white">ROLE</span>
+          <span id="userLabel" class="text-xs font-semibold text-slate-600">-</span>
+          <span class="mono text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">1 WARNA AKSEN = 1 PESAN</span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Executive Corporate (MSFT + IDX) &amp; PMBOK EVM Hub</h1>
+        <p class="text-xs text-slate-500">Standar Storytelling with Data (Knaflic) &amp; PMBOK — siap impor ke Gemini Canvas &amp; NotebookLM.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 no-print">
+        <button id="tBtnExec" onclick="switchTab('exec')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-[#1E3A5F] text-white">1. Data Riil MSFT &amp; PT</button>
+        <button id="tBtnEvm" onclick="switchTab('evm')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-300 text-slate-700">2. PMBOK EVM Control</button>
+        <button id="tBtnRep" onclick="switchTab('rep')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-300 text-slate-700">3. Laporan MD &amp; CSV</button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-800">🖨️ PDF</button>
+        <button onclick="logout()" class="px-3 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white">Keluar</button>
+      </div>
+    </header>
+
+    <!-- ALUR SCR (Knaflic / Minto Pyramid — Jawaban di Depan) -->
+    <section class="grid md:grid-cols-3 gap-4 text-xs">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4">
+        <div class="font-extrabold text-slate-500 uppercase tracking-wider text-[10px]">S — Situation</div>
+        <p id="scrS" class="text-slate-700 mt-1 leading-relaxed">Memuat status pasar MSFT &amp; portofolio PT IDX secara real-time melalui Multi-Provider Relay...</p>
+      </div>
+      <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-4">
+        <div class="font-extrabold text-orange-700 uppercase tracking-wider text-[10px]">C — Complication (Temuan Kritis)</div>
+        <p id="scrC" class="text-slate-800 mt-1 leading-relaxed font-semibold">Snapshot tunggal rentan N/A akibat rate-limit, sementara paket kerja WBS dengan CPI &lt; 1,0 memicu pembengkakan EAC proyek.</p>
+      </div>
+      <div class="bg-[#1E3A5F] text-white rounded-2xl p-4">
+        <div class="font-extrabold text-sky-200 uppercase tracking-wider text-[10px]">R — Resolution (Keputusan Direksi)</div>
+        <p id="scrR" class="text-slate-100 mt-1 leading-relaxed">Aktifkan failover Yahoo + Stooq CSV untuk nol data fiktif &amp; realokasikan kontrol biaya pada paket WBS berstatus Oranye (CPI &lt; 1,0).</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: MSFT SPOTLIGHT & DATA PT RIIL ==================== -->
+    <main id="tabExec" class="space-y-6">
+      <!-- 4 KPI Executive Tiles -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border-2 border-[#1E3A5F] rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500">Spotlight: Microsoft (MSFT)</div>
+          <div id="kpiMsftPrice" class="mono text-2xl font-extrabold text-[#1E3A5F] mt-1">Memuat...</div>
+          <div id="kpiMsftSub" class="mono text-[10px] text-slate-500 mt-0.5 truncate">-</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500">Perubahan Harian MSFT</div>
+          <div id="kpiMsftChg" class="mono text-2xl font-extrabold mt-1">-</div>
+          <div id="kpiMsftSrc" class="text-[10px] text-slate-500 mt-0.5 truncate">Sumber: -</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500">Kesehatan Portofolio EVM</div>
+          <div id="kpiCpiTop" class="mono text-2xl font-extrabold text-[#1E3A5F] mt-1">CPI -</div>
+          <div id="kpiSpiTop" class="text-[11px] text-slate-500 mt-0.5">SPI - | Target &ge; 1,00</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-slate-500">Emiten Terverifikasi Live</div>
+          <div id="kpiLiveCnt" class="mono text-2xl font-extrabold text-slate-900 mt-1">-</div>
+          <div id="kpiFx" class="mono text-[10px] text-slate-500 mt-0.5">Kurs 1 USD: -</div>
+        </div>
+      </section>
+
+      <!-- Grafik Diverging Horizontal Bar + Tabel PT -->
+      <section class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Batang Horizontal Terurut • Mulai 0%</span>
+              <h2 id="titleMktChart" class="text-sm font-extrabold text-slate-900 mt-1">Kinerja Harian MSFT vs PT IDX &amp; Global (%)</h2>
+            </div>
+            <button onclick="loadMarket()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg no-print">↻ Refresh</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Navy = MSFT / penguatan • Abu-abu = pembanding • <span class="text-orange-600 font-bold">Oranye = penurunan</span></p>
+          <div class="h-64"><canvas id="chartMarket"></canvas></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-900">Tabel Audit Data Riil (Zero-Hallucination Provenance)</h3>
+            <button onclick="exportMarketCsv()" class="text-xs font-bold text-[#1E3A5F] hover:underline no-print">⬇ CSV Bursa</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2">Emiten / PT</th>
+                  <th class="py-2 text-right">Harga</th>
+                  <th class="py-2 text-right">Harian</th>
+                  <th class="py-2">Sumber Data</th>
+                </tr>
+              </thead>
+              <tbody id="mktTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: PMBOK EVM CONTROL ==================== -->
+    <main id="tabEvm" class="hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Input WBS & Impor CSV -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 space-y-4 no-print">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-orange-700 bg-orange-50 px-2 py-0.5 rounded">Role Admin • PMBOK EVM Input</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-1">Input Paket Kerja WBS / Impor CSV</h2>
+          </div>
+          <div id="evmLockNote" class="hidden bg-orange-50 border border-orange-200 text-orange-800 text-xs p-3 rounded-xl">
+            Mode ANALYST (Read-Only): Login sebagai <strong>admin</strong> untuk menambah WBS atau mengimpor CSV.
+          </div>
+          <label id="evmUploadBox" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1E3A5F] bg-slate-50 rounded-xl p-3 cursor-pointer text-center text-xs">
+            <span class="font-extrabold text-[#1E3A5F]">📂 Impor File CSV / JSON WBS EVM</span>
+            <span class="text-[10px] text-slate-500">Mendukung pemisah koma (,) &amp; titik koma (;)</span>
+            <input type="file" accept=".csv,.json" class="hidden" onchange="importEvmFile(event)" />
+          </label>
+          <form id="evmForm" class="space-y-2.5 text-xs pt-2 border-t border-slate-200">
+            <div class="grid grid-cols-3 gap-2">
+              <input name="WBS_ID" required placeholder="WBS-06" class="border border-slate-300 rounded-lg px-2.5 py-2 uppercase" />
+              <input name="Paket_Kerja" required placeholder="Nama Paket Kerja" class="col-span-2 border border-slate-300 rounded-lg px-2.5 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input name="BAC_RpJt" type="number" step="0.1" required placeholder="BAC (Rp Juta)" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+              <input name="PV_RpJt" type="number" step="0.1" required placeholder="PV (Planned Value)" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input name="EV_RpJt" type="number" step="0.1" required placeholder="EV (Earned Value)" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+              <input name="AC_RpJt" type="number" step="0.1" required placeholder="AC (Actual Cost)" class="border border-slate-300 rounded-lg px-2.5 py-2" />
+            </div>
+            <button id="btnAddEvm" type="submit" class="w-full bg-[#1E3A5F] text-white font-extrabold py-2.5 rounded-xl">+ Hitung &amp; Tambahkan ke EVM</button>
+          </form>
+        </div>
+
+        <!-- Grafik CPI per WBS (Mulai 0, Garis Acuan 1,00) + Tabel -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded">PMBOK CPI Index • Mulai 0 • Garis Acuan 1,00</span>
+              <h2 id="titleEvmChart" class="text-sm font-extrabold text-slate-900 mt-1">Indeks Efisiensi Biaya (CPI) per Paket Kerja WBS</h2>
+            </div>
+            <div class="flex gap-1.5 no-print">
+              <button onclick="exportEvmCsv()" class="bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">⬇ CSV EVM</button>
+            </div>
+          </div>
+          <p id="evmSummaryBar" class="text-[11px] text-slate-500">Memproses...</p>
+          <div class="h-52"><canvas id="chartEvmCpi"></canvas></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-1.5">WBS</th><th class="py-1.5 text-right">BAC</th><th class="py-1.5 text-right">EV</th><th class="py-1.5 text-right">AC</th><th class="py-1.5 text-right">CPI</th><th class="py-1.5 text-right">SPI</th><th class="py-1.5">Status</th></tr></thead>
+              <tbody id="evmTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: LAPORAN MARKDOWN & CSV (SIAP CANVAS / NOTEBOOKLM) ==================== -->
+    <main id="tabRep" class="hidden space-y-5">
+      <div class="bg-slate-950 text-emerald-300 rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <span class="mono text-xs font-bold">LAPORAN EKSEKUTIF MARKDOWN (SIAP GEMINI CANVAS &amp; NOTEBOOKLM)</span>
+          <div class="flex gap-2 no-print">
+            <button onclick="copyMdReport()" class="bg-[#1E3A5F] text-white text-xs font-bold px-3 py-1.5 rounded-lg">📋 Salin Markdown</button>
+            <button onclick="downloadMdReport()" class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⬇ Unduh .MD</button>
+            <button onclick="exportEvmCsv()" class="bg-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">⬇ Unduh .CSV</button>
+          </div>
+        </div>
+        <pre id="mdPreview" class="mono text-[11px] leading-relaxed max-h-96 overflow-auto whitespace-pre-wrap">Menyusun laporan...</pre>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    if (window.ChartDataLabels) Chart.register(ChartDataLabels);
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.plugins.datalabels = { display: false };
+
+    const K_TOKEN = 'msft_exec_tok_v1';
+    const K_WBS   = 'msft_exec_wbs_v1';
+
+    let currentUser = null, mktData = null, evmData = null;
+    let chMkt = null, chEvm = null;
+
+    function fmtId(n, dec = 2) {
+      if (n === null || n === undefined || isNaN(n)) return 'N/A';
+      return Number(n).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fillCred(u, p) { document.getElementById('inUser').value = u; document.getElementById('inPass').value = p; }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      const res = await fetch('/api/auth?action=login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('inUser').value.trim(), password: document.getElementById('inPass').value })
+      });
+      const d = await res.json();
+      if (res.ok && d.status === 'success') {
+        localStorage.setItem(K_TOKEN, d.token);
+        currentUser = d.user;
+        enterApp();
+      } else {
+        err.textContent = d.message || 'Login gagal.';
+        err.classList.remove('hidden');
+      }
+    });
+
+    async function checkSession() {
+      const tok = localStorage.getItem(K_TOKEN);
+      if (!tok) return;
+      try {
+        const d = await fetch('/api/auth?action=status', { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json());
+        if (d.authenticated && d.user) { currentUser = d.user; enterApp(); }
+      } catch {}
+    }
+
+    function logout() {
+      localStorage.removeItem(K_TOKEN);
+      currentUser = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      document.getElementById('roleBadge').textContent = 'ROLE: ' + currentUser.role;
+      document.getElementById('userLabel').textContent = currentUser.name;
+      document.getElementById('evmLockNote').classList.toggle('hidden', isAdmin);
+      document.getElementById('evmUploadBox').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAddEvm').disabled = !isAdmin;
+      document.getElementById('btnAddEvm').classList.toggle('opacity-40', !isAdmin);
+
+      if (!localStorage.getItem(K_WBS)) {
+        localStorage.setItem(K_WBS, JSON.stringify([
+          { WBS_ID: 'WBS-01', Paket_Kerja: 'Arsitektur Cloud & Keamanan RBAC', Owner: 'Cloud Architect', BAC_RpJt: 120, PV_RpJt: 120, EV_RpJt: 120, AC_RpJt: 108 },
+          { WBS_ID: 'WBS-02', Paket_Kerja: 'Integrasi API Data PT Riil', Owner: 'Backend Lead', BAC_RpJt: 150, PV_RpJt: 135, EV_RpJt: 132, AC_RpJt: 126 },
+          { WBS_ID: 'WBS-03', Paket_Kerja: 'Dashboard Eksekutif Knaflic', Owner: 'Frontend Lead', BAC_RpJt: 100, PV_RpJt: 90, EV_RpJt: 92, AC_RpJt: 85 },
+          { WBS_ID: 'WBS-04', Paket_Kerja: 'Migrasi Database & RLS Supabase', Owner: 'DBA Team', BAC_RpJt: 180, PV_RpJt: 150, EV_RpJt: 115, AC_RpJt: 162 },
+          { WBS_ID: 'WBS-05', Paket_Kerja: 'QA & Dokumentasi PMBOK', Owner: 'QA & PMO', BAC_RpJt: 80, PV_RpJt: 50, EV_RpJt: 48, AC_RpJt: 46 }
+        ]));
+      }
+      Promise.all([loadMarket(), runEvm()]).then(buildMarkdownReport);
+    }
+
+    function switchTab(t) {
+      const panels = { exec: 'tabExec', evm: 'tabEvm', rep: 'tabRep' };
+      const btns   = { exec: 'tBtnExec', evm: 'tBtnEvm', rep: 'tBtnRep' };
+      Object.keys(panels).forEach(k => {
+        document.getElementById(panels[k]).classList.toggle('hidden', k !== t);
+        document.getElementById(btns[k]).className = (k === t)
+          ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#1E3A5F] text-white'
+          : 'px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-300 text-slate-700';
+      });
+      if (t === 'rep') buildMarkdownReport();
+    }
+
+    const refLineOne = {
+      id: 'refOne',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        const pos = x.getPixelForValue(1.0);
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.5;
+        ctx.moveTo(pos, top); ctx.lineTo(pos, bottom); ctx.stroke();
+        ctx.fillStyle = '#1E3A5F'; ctx.font = '700 10px Plus Jakarta Sans';
+        ctx.fillText('Target 1,00', pos + 4, top + 12); ctx.restore();
+      }
+    };
+
+    async function loadMarket() {
+      const d = await fetch('/api/market').then(r => r.json());
+      if (d.status !== 'success') return;
+      mktData = d;
+      const msft = d.spotlight;
+
+      document.getElementById('kpiMsftPrice').textContent = msft.live ? (fmtId(msft.price, 2) + ' ' + msft.currency) : 'N/A';
+      document.getElementById('kpiMsftSub').textContent = msft.priceIdr ? ('Setara Rp ' + Number(msft.priceIdr).toLocaleString('id-ID') + ' • Vol: ' + Number(msft.volume).toLocaleString('id-ID')) : 'Status Zero-Hallucination (Nihil)';
+      document.getElementById('kpiMsftChg').textContent = msft.live ? ((msft.changePct >= 0 ? '+' : '') + fmtId(msft.changePct, 2) + '%') : 'N/A';
+      document.getElementById('kpiMsftChg').className = 'mono text-2xl font-extrabold mt-1 ' + (!msft.live || msft.changePct < 0 ? 'text-orange-600' : 'text-[#1E3A5F]');
+      document.getElementById('kpiMsftSrc').textContent = 'Sumber: ' + msft.dataSource;
+      document.getElementById('kpiLiveCnt').textContent = d.live_count + ' / ' + d.total_count + ' Live';
+      document.getElementById('kpiFx').textContent = d.fx_idr_per_usd ? ('1 USD = Rp ' + Number(d.fx_idr_per_usd).toLocaleString('id-ID')) : 'Kurs N/A';
+
+      document.getElementById('scrS').textContent = msft.live
+        ? ('Microsoft (MSFT) diperdagangkan di ' + fmtId(msft.price, 2) + ' USD (' + (msft.changePct >= 0 ? '+' : '') + fmtId(msft.changePct, 2) + '%) via ' + msft.dataSource + '; ' + d.live_count + '/' + d.total_count + ' emiten PT & Global terverifikasi aktif.')
+        : ('Multi-Provider Relay aktif dengan ' + d.live_count + '/' + d.total_count + ' emiten live; MSFT sedang dibatasi upstream sehingga ditampilkan N/A secara transparan.');
+
+      document.getElementById('mktTable').innerHTML = d.companies.map(c =>
+        '<tr class="' + (c.symbol === 'MSFT' ? 'bg-sky-50/70 font-bold' : '') + '">' +
+        '<td class="py-2"><div class="font-bold text-slate-900">' + c.name + '</div><div class="mono text-[10px] text-slate-400">' + c.symbol + ' • ' + c.sector + '</div></td>' +
+        '<td class="py-2 text-right mono font-bold">' + (c.live ? (fmtId(c.price, 2) + ' ' + c.currency) : 'N/A') + '</td>' +
+        '<td class="py-2 text-right mono font-bold ' + (!c.live || c.changePct < 0 ? 'text-orange-600' : 'text-[#1E3A5F]') + '">' + (c.live ? ((c.changePct >= 0 ? '+' : '') + fmtId(c.changePct, 2) + '%') : 'N/A') + '</td>' +
+        '<td class="py-2 text-[10px] text-slate-500">' + c.dataSource + '</td></tr>'
+      ).join('');
+
+      const live = d.companies.filter(x => x.live && x.changePct !== null).sort((a, b) => b.changePct - a.changePct);
+      if (live.length) document.getElementById('titleMktChart').textContent = live[0].symbol + ' memimpin penguatan (' + (live[0].changePct >= 0 ? '+' : '') + fmtId(live[0].changePct, 2) + '%) di antara ' + live.length + ' emiten live';
+
+      if (chMkt) chMkt.destroy();
+      chMkt = new Chart(document.getElementById('chartMarket'), {
+        type: 'bar',
+        data: {
+          labels: live.map(c => c.symbol),
+          datasets: [{
+            data: live.map(c => c.changePct),
+            backgroundColor: live.map(c => c.changePct < 0 ? '#EA580C' : (c.symbol === 'MSFT' ? '#1E3A5F' : '#CBD5E1')),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { left: 10, right: 48 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: true, anchor: c => c.dataset.data[c.dataIndex] >= 0 ? 'end' : 'start', align: c => c.dataset.data[c.dataIndex] >= 0 ? 'right' : 'left', color: '#1E293B', font: { size: 10, weight: 'bold' }, formatter: v => (v >= 0 ? '+' : '') + fmtId(v, 2) + '%' }
+          },
+          scales: { x: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B', callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { color: '#1E293B', font: { size: 10, weight: '700' } } } }
+        }
+      });
+    }
+
+    async function runEvm() {
+      const items = JSON.parse(localStorage.getItem(K_WBS) || '[]');
+      const d = await fetch('/api/evm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) }).then(r => r.json());
+      if (d.status !== 'success') return;
+      evmData = d;
+      const p = d.portfolio;
+
+      document.getElementById('kpiCpiTop').textContent = 'CPI ' + fmtId(p.cpi, 2);
+      document.getElementById('kpiCpiTop').className = 'mono text-2xl font-extrabold mt-1 ' + (p.cpi < 1 ? 'text-orange-600' : 'text-[#1E3A5F]');
+      document.getElementById('kpiSpiTop').textContent = 'SPI ' + fmtId(p.spi, 2) + ' | EAC Rp' + fmtId(p.eac_rpjt, 1) + ' Jt';
+      document.getElementById('evmSummaryBar').textContent = 'BAC Rp' + fmtId(p.bac_rpjt, 1) + ' Jt | EV Rp' + fmtId(p.ev_rpjt, 1) + ' Jt | AC Rp' + fmtId(p.ac_rpjt, 1) + ' Jt | EAC Rp' + fmtId(p.eac_rpjt, 1) + ' Jt | VAC Rp' + fmtId(p.vac_rpjt, 1) + ' Jt';
+
+      const worst = d.items[0];
+      if (worst) document.getElementById('titleEvmChart').textContent = worst.id + ' (' + worst.name + ') mencatat CPI terendah (' + fmtId(worst.cpi, 2) + ') — butuh koreksi biaya segera';
+
+      document.getElementById('evmTable').innerHTML = d.items.map(x =>
+        '<tr class="' + (x.cpi < 1 ? 'bg-orange-50' : '') + '"><td class="py-1.5 font-bold">' + x.id + ' <span class="text-slate-500 font-normal">' + x.name + '</span></td>' +
+        '<td class="py-1.5 text-right mono">' + fmtId(x.bac, 0) + '</td>' +
+        '<td class="py-1.5 text-right mono">' + fmtId(x.ev, 0) + '</td>' +
+        '<td class="py-1.5 text-right mono">' + fmtId(x.ac, 0) + '</td>' +
+        '<td class="py-1.5 text-right mono font-bold ' + (x.cpi < 1 ? 'text-orange-600' : 'text-[#1E3A5F]') + '">' + fmtId(x.cpi, 2) + '</td>' +
+        '<td class="py-1.5 text-right mono">' + fmtId(x.spi, 2) + '</td>' +
+        '<td class="py-1.5"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded ' + (x.cpi < 1 || x.spi < 1 ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-700') + '">' + x.status + '</span></td></tr>'
+      ).join('');
+
+      if (chEvm) chEvm.destroy();
+      chEvm = new Chart(document.getElementById('chartEvmCpi'), {
+        type: 'bar',
+        plugins: [refLineOne],
+        data: {
+          labels: d.items.map(x => x.id + ' — ' + x.name.slice(0, 18)),
+          datasets: [{
+            data: d.items.map(x => x.cpi),
+            backgroundColor: d.items.map(x => x.cpi < 1.0 ? '#EA580C' : (x.cpi >= 1.08 ? '#1E3A5F' : '#CBD5E1')),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          layout: { padding: { right: 44 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: true, anchor: 'end', align: 'right', color: '#1E293B', font: { size: 10, weight: 'bold' }, formatter: v => fmtId(v, 2) }
+          },
+          scales: { x: { beginAtZero: true, max: 1.4, display: false }, y: { grid: { display: false }, ticks: { color: '#1E293B', font: { size: 10, weight: '600' } } } }
+        }
+      });
+    }
+
+    document.getElementById('evmForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const fd = Object.fromEntries(new FormData(e.target).entries());
+      const arr = JSON.parse(localStorage.getItem(K_WBS) || '[]');
+      arr.push(fd);
+      localStorage.setItem(K_WBS, JSON.stringify(arr));
+      e.target.reset();
+      runEvm().then(buildMarkdownReport);
+    });
+
+    function importEvmFile(ev) {
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const txt = String(r.result);
+        let arr = [];
+        if (f.name.toLowerCase().endsWith('.json')) {
+          const j = JSON.parse(txt); arr = Array.isArray(j) ? j : (j.items || [j]);
+        } else {
+          const lines = txt.split(/\r?\n/).filter(l => l.trim());
+          const delim = lines[0].split(';').length > lines[0].split(',').length ? ';' : ',';
+          const heads = lines[0].split(delim).map(h => h.replace(/^"|"$/g, '').trim());
+          arr = lines.slice(1).map(l => { const v = l.split(delim).map(x => x.replace(/^"|"$/g, '').trim()); const o = {}; heads.forEach((h, i) => o[h] = v[i] || ''); return o; });
+        }
+        localStorage.setItem(K_WBS, JSON.stringify(arr));
+        runEvm().then(buildMarkdownReport);
+      };
+      r.readAsText(f);
+    }
+
+    function buildMarkdownReport() {
+      const lines = [];
+      lines.push('# LAPORAN EKSEKUTIF: MICROSOFT (MSFT), PT IDX & KENDALI PMBOK EVM');
+      lines.push('- **Waktu Generasi:** ' + new Date().toLocaleString('id-ID'));
+      lines.push('- **Standar:** Storytelling with Data (Knaflic) & PMBOK EVM | Zero-Hallucination');
+      if (mktData && mktData.spotlight) {
+        const m = mktData.spotlight;
+        lines.push('\n## 1. Status Pasar Riil (Spotlight: Microsoft Corporation — MSFT)');
+        lines.push('- **Harga MSFT:** ' + (m.live ? (fmtId(m.price, 2) + ' ' + m.currency) : 'N/A') + ' | **Harian:** ' + (m.live ? (fmtId(m.changePct, 2) + '%') : 'N/A') + ' | **Sumber:** ' + m.dataSource);
+      }
+      if (evmData && evmData.portfolio) {
+        const p = evmData.portfolio;
+        lines.push('\n## 2. Ringkasan Kinerja Biaya & Jadwal Proyek (PMBOK EVM)');
+        lines.push('- **BAC:** Rp' + fmtId(p.bac_rpjt, 1) + ' Jt | **EV:** Rp' + fmtId(p.ev_rpjt, 1) + ' Jt | **AC:** Rp' + fmtId(p.ac_rpjt, 1) + ' Jt');
+        lines.push('- **CPI:** ' + fmtId(p.cpi, 2) + ' | **SPI:** ' + fmtId(p.spi, 2) + ' | **Proyeksi EAC:** Rp' + fmtId(p.eac_rpjt, 1) + ' Jt | **VAC:** Rp' + fmtId(p.vac_rpjt, 1) + ' Jt');
+        lines.push('\n| WBS | Paket Kerja | BAC | EV | AC | CPI | SPI | Status |');
+        lines.push('| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |');
+        evmData.items.forEach(x => lines.push('| ' + x.id + ' | ' + x.name + ' | ' + x.bac + ' | ' + x.ev + ' | ' + x.ac + ' | ' + x.cpi + ' | ' + x.spi + ' | ' + x.status + ' |'));
+      }
+      document.getElementById('mdPreview').textContent = lines.join('\n');
+    }
+
+    function copyMdReport() { navigator.clipboard.writeText(document.getElementById('mdPreview').textContent); alert('Laporan Markdown disalin!'); }
+    function downloadMdReport() { downloadFile(document.getElementById('mdPreview').textContent, 'LAPORAN_MSFT_EXEC_PMBOK.md', 'text/markdown;charset=utf-8;'); }
+
+    function exportMarketCsv() {
+      if (!mktData) return;
+      const rows = [['Symbol','Nama','Pasar','Sektor','Harga','MataUang','Perubahan_Pct','Sumber']];
+      mktData.companies.forEach(c => rows.push([c.symbol, '"' + c.name + '"', c.scope, '"' + c.sector + '"', c.price !== null ? c.price : 'N/A', c.currency, c.changePct !== null ? c.changePct : 'N/A', '"' + c.dataSource + '"']));
+      downloadFile('\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'DATA_MSFT_PT_RIIL.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportEvmCsv() {
+      if (!evmData) return;
+      const rows = [['WBS_ID','Paket_Kerja','BAC_RpJt','PV_RpJt','EV_RpJt','AC_RpJt','CPI','SPI','EAC_RpJt','Status']];
+      evmData.items.forEach(x => rows.push([x.id, '"' + x.name + '"', x.bac, x.pv, x.ev, x.ac, x.cpi, x.spi, x.eac, '"' + x.status + '"']));
+      downloadFile('\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'DATA_MSFT_EXEC_PMBOK.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
